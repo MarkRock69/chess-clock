@@ -1,0 +1,20 @@
+{
+  "name": "Classical FIDE 90/40 + 30",
+  "description": "90 minutes for 40 moves, then 30 more minutes for the rest of the game; 30 second increment throughout.",
+  "stages_enabled": true,
+  "stage_time_mode": "add",
+  "stages": [
+    {
+      "moves": 40,
+      "time_seconds": 5400,
+      "increment_type": "fischer",
+      "increment_seconds": 30
+    },
+    {
+      "moves": 0,
+      "time_seconds": 1800,
+      "increment_type": "fischer",
+      "increment_seconds": 30
+    }
+  ]
+}

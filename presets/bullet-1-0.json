@@ -1,0 +1,15 @@
+{
+  "name": "Bullet 1+0",
+  "description": "One minute each, no increment.",
+  "stages_enabled": false,
+  "white": {
+    "time_seconds": 60,
+    "increment_type": "fischer",
+    "increment_seconds": 0
+  },
+  "black": {
+    "time_seconds": 60,
+    "increment_type": "fischer",
+    "increment_seconds": 0
+  }
+}
