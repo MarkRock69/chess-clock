@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Chess Clock
+Comment=Chess clock with stages, per-player time controls and three increment types
+Exec=chessclock
+Icon=appointment-soon
+Categories=Game;BoardGame;
+Terminal=false

@@ -1,0 +1,15 @@
+{
+  "name": "Blitz 3+2",
+  "description": "Three minutes each, 2 second Fischer increment.",
+  "stages_enabled": false,
+  "white": {
+    "time_seconds": 180,
+    "increment_type": "fischer",
+    "increment_seconds": 2
+  },
+  "black": {
+    "time_seconds": 180,
+    "increment_type": "fischer",
+    "increment_seconds": 2
+  }
+}

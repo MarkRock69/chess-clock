@@ -1,0 +1,15 @@
+{
+  "name": "Blitz 5 | delay 3",
+  "description": "Five minutes each, 3 second simple delay (US delay).",
+  "stages_enabled": false,
+  "white": {
+    "time_seconds": 300,
+    "increment_type": "delay",
+    "increment_seconds": 3
+  },
+  "black": {
+    "time_seconds": 300,
+    "increment_type": "delay",
+    "increment_seconds": 3
+  }
+}

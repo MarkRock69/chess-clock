@@ -1,0 +1,15 @@
+{
+  "name": "Blitz 5+0",
+  "description": "Five minutes each, no increment.",
+  "stages_enabled": false,
+  "white": {
+    "time_seconds": 300,
+    "increment_type": "fischer",
+    "increment_seconds": 0
+  },
+  "black": {
+    "time_seconds": 300,
+    "increment_type": "fischer",
+    "increment_seconds": 0
+  }
+}

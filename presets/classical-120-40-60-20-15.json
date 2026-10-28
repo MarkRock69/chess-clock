@@ -1,0 +1,26 @@
+{
+  "name": "Classical 120/40 + 60/20 + 15",
+  "description": "Traditional three-stage control: 120 min for 40 moves, 60 min for the next 20, then 15 min to finish; 30 second increment.",
+  "stages_enabled": true,
+  "stage_time_mode": "add",
+  "stages": [
+    {
+      "moves": 40,
+      "time_seconds": 7200,
+      "increment_type": "fischer",
+      "increment_seconds": 30
+    },
+    {
+      "moves": 20,
+      "time_seconds": 3600,
+      "increment_type": "fischer",
+      "increment_seconds": 30
+    },
+    {
+      "moves": 0,
+      "time_seconds": 900,
+      "increment_type": "fischer",
+      "increment_seconds": 30
+    }
+  ]
+}

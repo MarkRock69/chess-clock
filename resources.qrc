@@ -1,0 +1,15 @@
+<RCC>
+    <qresource prefix="/">
+        <file>presets/bullet-1-0.json</file>
+        <file>presets/bullet-2-1.json</file>
+        <file>presets/blitz-3-2.json</file>
+        <file>presets/blitz-5-0.json</file>
+        <file>presets/blitz-5-delay-3.json</file>
+        <file>presets/blitz-5-bronstein-3.json</file>
+        <file>presets/rapid-10-5.json</file>
+        <file>presets/rapid-15-10.json</file>
+        <file>presets/classical-fide-90-40-30.json</file>
+        <file>presets/classical-120-40-60-20-15.json</file>
+        <file>presets/handicap-5-vs-3.json</file>
+    </qresource>
+</RCC>
