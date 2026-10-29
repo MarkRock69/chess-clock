@@ -15,11 +15,34 @@ Building from source needs:
 | Qt 6 (Widgets module) with development files | 6.4+ | `qt6-base-dev` |
 | OpenGL development headers (Qt's CMake config looks for them) | any | `libgl1-mesa-dev` |
 
+Supported systems:
+
+| System | Qt 6 in the distro | Status |
+|---|---|---|
+| Ubuntu 24.04 | 6.4 | Primary target (developed and used here) |
+| Ubuntu 22.04 | 6.2 | Should work: the `.deb` is built on 22.04 by the CI workflow, and the code only uses Qt 6.0-era APIs |
+| Ubuntu 20.04 and older | none | Not supported: no Qt 6 packages in the official repositories |
+
 Running it needs a desktop session (X11 or Wayland) and the Qt 6 runtime libraries, which
 `qt6-base-dev` already pulls in. Ubuntu 24.04 ships Qt 6.4, which is what this was developed against.
 
 On other distributions, install the equivalents, for example Fedora: `gcc-c++ cmake qt6-qtbase-devel`;
 Arch: `base-devel cmake qt6-base`.
+
+## Install from the .deb
+
+Download `chessclockadv_1.0_amd64.deb` from the [Releases page](https://github.com/MarkRock69/chess-clock/releases), then:
+
+```bash
+sudo apt install ./chessclockadv_1.0_amd64.deb
+chessclock            # or start "Chess Clock" from your app menu
+```
+
+Remove it with `sudo apt remove chessclockadv`. Your presets and settings in `~/.local/share/chessclock/`
+are left alone.
+
+The package is built on Ubuntu 22.04, so it installs on 22.04 and newer (and on Debian 12 and newer);
+`apt` pulls in the Qt 6 libraries it needs.
 
 ## Build and run
 
@@ -37,13 +60,16 @@ Engine tests (plain C++, no Qt needed): `ctest --test-dir build --output-on-fail
 
 ## Releases
 
-The release file `chessclockadv-1.0-linux.tar.gz` is the source package for version 1.0. Unpack it and
-follow the build steps above:
+Each release carries two files:
 
-```bash
-tar xzf chessclockadv-1.0-linux.tar.gz
-cd chessclockadv-1.0
-```
+* `chessclockadv_<version>_amd64.deb`: the installable package.
+* `chessclockadv-<version>-linux.tar.gz`: the source package. Unpack it and follow the build steps above.
+
+Pushing a tag such as `v1.0` runs the GitHub Actions workflow in `.github/workflows/build-deb.yml`,
+which builds and tests the app on Ubuntu 22.04, builds the `.deb`, installs it and checks that the app
+starts, then attaches both files to the release for that tag.
+
+To build the package yourself: `cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr && cmake --build build -j && (cd build && cpack -G DEB)`.
 
 ## Controls
 

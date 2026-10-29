@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.16)
 project(ChessClock VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -33,3 +33,7 @@ add_test(NAME engine_tests COMMAND engine_tests)
 
 install(TARGETS chessclock RUNTIME DESTINATION bin)
 install(FILES packaging/chessclock.desktop DESTINATION share/applications)
+install(FILES packaging/chessclock.svg DESTINATION share/icons/hicolor/scalable/apps)
+install(FILES LICENSE DESTINATION share/doc/chessclockadv RENAME copyright)
+
+include(cmake/Packaging.cmake)
