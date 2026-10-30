@@ -1,0 +1,157 @@
+name: Build packages
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  deb:
+    # Built on the OLDEST system we support: a .deb needs a glibc at least as new as the one it
+    # was built against, so building on 22.04 gives a package that installs on 22.04 and newer.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake dpkg-dev qt6-base-dev libgl1-mesa-dev
+
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build -j"$(nproc)"
+
+      - name: Run engine tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Build the .deb
+        run: cd build && cpack -G DEB
+
+      - name: Inspect the .deb
+        run: |
+          dpkg-deb --info build/chessclockadv_*.deb
+          dpkg-deb --contents build/chessclockadv_*.deb
+
+      - name: Install it and check that the app starts
+        run: |
+          sudo apt-get install -y ./build/chessclockadv_*.deb
+          rc=0
+          QT_QPA_PLATFORM=offscreen timeout 5 chessclock || rc=$?
+          # 124 = still running when the timeout hit, i.e. it started and stayed up.
+          [ "$rc" -eq 124 ]
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chessclockadv-deb
+          path: build/chessclockadv_*.deb
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the version and file names
+        id: ver
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.Substring(1) } else { $v = 'dev' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "name=chessclockadv-$v-windows" >> $env:GITHUB_OUTPUT
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.*"
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+          cmake --build build --config Release --parallel
+
+      - name: Run engine tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Collect the program and the Qt files it needs
+        shell: pwsh
+        run: |
+          $dir = "dist\${{ steps.ver.outputs.name }}"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item build\Release\chessclock.exe $dir
+          Copy-Item LICENSE, README.md $dir
+          windeployqt --release --no-translations --no-opengl-sw "$dir\chessclock.exe"
+          Get-ChildItem $dir -Recurse -File | ForEach-Object { $_.FullName.Substring($PWD.Path.Length + 1) }
+
+      - name: Check that the app starts
+        shell: pwsh
+        run: |
+          $exe = "dist\${{ steps.ver.outputs.name }}\chessclock.exe"
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 6
+          if ($p.HasExited) {
+            Write-Error "chessclock.exe exited early with code $($p.ExitCode)"
+            exit 1
+          }
+          Stop-Process -Id $p.Id -Force
+
+      - name: Make the portable zip
+        shell: pwsh
+        run: Compress-Archive -Path "dist\${{ steps.ver.outputs.name }}" -DestinationPath "dist\${{ steps.ver.outputs.name }}.zip"
+
+      - name: Make the installer (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" "/DSourceDir=$PWD\dist\${{ steps.ver.outputs.name }}" "/O$PWD\dist" packaging\windows\chessclock.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check that the installer installs a working program
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\chessclockadv-*-windows-setup.exe | Select-Object -First 1
+          Start-Process -FilePath $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$PWD\installtest" -Wait
+          if (-not (Test-Path "installtest\chessclock.exe")) { Write-Error "installer did not install chessclock.exe"; exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chessclockadv-windows
+          path: |
+            dist/*.zip
+            dist/*-setup.exe
+
+  # One job attaches everything, so the Linux and Windows jobs cannot race to create the release.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deb, windows]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write   # needed to attach files to a release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make the source package
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          git archive --format=tar.gz --prefix="chessclockadv-${version}/" \
+            -o "chessclockadv-${version}-linux.tar.gz" HEAD
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List what will be attached
+        run: ls -l dist chessclockadv-*-linux.tar.gz
+
+      - name: Attach to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*
+            chessclockadv-*-linux.tar.gz
