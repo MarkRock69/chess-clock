@@ -44,7 +44,31 @@ are left alone.
 The package is built on Ubuntu 22.04, so it installs on 22.04 and newer (and on Debian 12 and newer);
 `apt` pulls in the Qt 6 libraries it needs.
 
-## Build and run
+## Windows
+
+Windows 10 or 11, 64-bit. From the [Releases page](https://github.com/MarkRock69/chess-clock/releases) download either:
+
+* `chessclockadv-<version>-windows-setup.exe`: an installer (Start menu entry, optional desktop shortcut, uninstaller).
+* `chessclockadv-<version>-windows.zip`: portable. Unzip anywhere and run `chessclock.exe`; nothing else to install.
+
+The files are not code-signed, so Windows SmartScreen may say "Windows protected your PC": click
+**More info**, then **Run anyway**.
+
+Presets and settings live in `%APPDATA%\chessclock\` (the `presets` folder is inside it); "Open presets
+folder" in Settings opens it. Everything else works as on Linux.
+
+To build it yourself you need Visual Studio 2022 (the "Desktop development with C++" workload), CMake and
+Qt 6 for MSVC 2022 64-bit, then:
+
+```bat
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH=C:\Qt\6.8.0\msvc2022_64
+cmake --build build --config Release
+C:\Qt\6.8.0\msvc2022_64\bin\windeployqt.exe --release --no-translations build\Release\chessclock.exe
+```
+
+(adjust the Qt path to your installation). `windeployqt` copies the Qt DLLs next to the program.
+
+## Build and run (Linux)
 
 ```bash
 sudo apt install build-essential cmake qt6-base-dev libgl1-mesa-dev
@@ -60,16 +84,17 @@ Engine tests (plain C++, no Qt needed): `ctest --test-dir build --output-on-fail
 
 ## Releases
 
-Each release carries two files:
+Each release carries these files:
 
-* `chessclockadv_<version>_amd64.deb`: the installable package.
+* `chessclockadv_<version>_amd64.deb`: Ubuntu/Debian package.
+* `chessclockadv-<version>-windows-setup.exe` and `chessclockadv-<version>-windows.zip`: Windows installer and portable build.
 * `chessclockadv-<version>-linux.tar.gz`: the source package. Unpack it and follow the build steps above.
 
-Pushing a tag such as `v1.0` runs the GitHub Actions workflow in `.github/workflows/build-deb.yml`,
-which builds and tests the app on Ubuntu 22.04, builds the `.deb`, installs it and checks that the app
-starts, then attaches both files to the release for that tag.
+Pushing a tag such as `v1.0` runs the GitHub Actions workflow in `.github/workflows/build.yml`. It builds
+and tests the app on Ubuntu 22.04 and on Windows, builds the packages, checks that each one installs and
+starts, and then attaches everything to the release for that tag.
 
-To build the package yourself: `cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr && cmake --build build -j && (cd build && cpack -G DEB)`.
+To build the Linux package yourself: `cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr && cmake --build build -j && (cd build && cpack -G DEB)`.
 
 ## Controls
 
@@ -114,7 +139,7 @@ always / only below N seconds (default 15 s) / never; penalty amount; beep when 
 
 ## Presets
 
-Presets live in `~/.local/share/chessclock/presets/`. On first run the 11 built-in presets are copied there.
+Presets live in `~/.local/share/chessclock/presets/` (Windows: `%APPDATA%\chessclock\presets\`). On first run the 11 built-in presets are copied there.
 Use "Save current as preset…" in Settings, or drop your own `.json` file into the folder
 (then click Refresh). Files that cannot be read are listed in red in the Settings dialog.
 "Restore built-ins" copies back any missing built-in files without overwriting anything.
