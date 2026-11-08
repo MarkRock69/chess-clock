@@ -21,6 +21,7 @@ MainWindow::MainWindow() {
     m_clockWidget = new ClockWidget(this);
     m_clockWidget->setEngine(&m_engine);
     connect(m_clockWidget, &ClockWidget::penaltyRequested, this, &MainWindow::onPenalty);
+    connect(m_clockWidget, &ClockWidget::panelClicked, this, &MainWindow::onPanelClicked);
 
     // Actions carry the shortcuts. Space and Enter are handled in keyPressEvent so that no
     // button can ever steal them: every button below has Qt::NoFocus.
@@ -129,7 +130,7 @@ void MainWindow::updateStatus() {
         text = tr("Ready. Press Space or Enter to start White's clock.");
         break;
     case State::Running:
-        text = tr("%1 to move. Press Space or Enter after each move.").arg(name);
+        text = tr("%1 to move. Press Space or Enter, or click their side, after each move.").arg(name);
         break;
     case State::Paused:
         text = tr("Paused. Press P to resume.");
@@ -165,6 +166,13 @@ void MainWindow::onMovePressed() {
     const qint64 t = now();
     if (m_engine.press(t)) refresh();
     else if (m_engine.state() == cc::ClockEngine::State::Finished) onFlagFell();   // flag fell on the press
+}
+
+void MainWindow::onPanelClicked(int side) {
+    // Clicking the side whose clock is running ends that player's move, like Space or Enter.
+    // Clicks on the side that is waiting, or while paused / not started / finished, do nothing.
+    if (m_engine.state() == cc::ClockEngine::State::Running && m_engine.active() == side)
+        onMovePressed();
 }
 
 void MainWindow::onPenalty(int side, int sign) {

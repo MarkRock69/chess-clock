@@ -101,6 +101,7 @@ To build the Linux package yourself: `cmake -S . -B build -DCMAKE_INSTALL_PREFIX
 | Key | Action |
 |---|---|
 | Space / Enter | Start the game (starts White's clock), then register a move |
+| Click the side whose clock is running | Ends that player's move, same as Space / Enter |
 | P | Pause / resume |
 | Ctrl+R | Reset (asks first if a game is in progress; can be turned off in Settings) |
 | Alt+S | Settings |
@@ -108,6 +109,7 @@ To build the Linux package yourself: `cmake -S . -B build -DCMAKE_INSTALL_PREFIX
 | Shift+W / Alt+W | Add / remove the penalty amount on White's clock |
 | Shift+B / Alt+B | Add / remove the penalty amount on Black's clock |
 
+Clicking the side that is waiting does nothing, and neither does clicking while paused or before the game starts.
 Presses are ignored while paused or after a flag falls. Holding the key down does not register extra moves.
 The `+` / `−` buttons on each side (or the Shift/Alt shortcuts above) add or remove the penalty amount (default 30 s) from that side's own clock.
 Setting the penalty amount to 0 in Settings hides the buttons and makes the shortcuts do nothing.
