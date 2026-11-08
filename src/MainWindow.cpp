@@ -127,7 +127,7 @@ void MainWindow::updateStatus() {
     QString text;
     switch (m_engine.state()) {
     case State::Idle:
-        text = tr("Ready. Press Space or Enter to start White's clock.");
+        text = tr("Ready. Press Space or Enter, or click White's side, to start White's clock.");
         break;
     case State::Running:
         text = tr("%1 to move. Press Space or Enter, or click their side, after each move.").arg(name);
@@ -170,9 +170,11 @@ void MainWindow::onMovePressed() {
 
 void MainWindow::onPanelClicked(int side) {
     // Clicking the side whose clock is running ends that player's move, like Space or Enter.
-    // Clicks on the side that is waiting, or while paused / not started / finished, do nothing.
-    if (m_engine.state() == cc::ClockEngine::State::Running && m_engine.active() == side)
-        onMovePressed();
+    // Before the game starts, clicking White starts it (White is the active side while Idle).
+    // Clicks on the waiting side, while paused, or after a flag has fallen do nothing.
+    using State = cc::ClockEngine::State;
+    const bool canAct = m_engine.state() == State::Running || m_engine.state() == State::Idle;
+    if (canAct && m_engine.active() == side) onMovePressed();
 }
 
 void MainWindow::onPenalty(int side, int sign) {

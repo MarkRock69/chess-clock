@@ -50,7 +50,8 @@ private:
     QString formatTime(qint64 ms) const;
     QString incrementText(const cc::Stage& s) const;
     int buttonAt(const QPointF& pos);
-    int runningPanelAt(const QPointF& pos) const;   // side if pos is on the running side, else -1
+    // Side whose panel contains pos and may be clicked (the running side, or White before the start).
+    int clickablePanelAt(const QPointF& pos) const;
     void updateCursor(const QPointF& pos);
 
     const cc::ClockEngine* m_engine = nullptr;
