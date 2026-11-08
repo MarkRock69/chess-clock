@@ -28,6 +28,7 @@ private:
     void onTick();
     void onMovePressed();
     void onPenalty(int side, int sign);
+    void onPanelClicked(int side);
     void togglePause();
     void resetGame();
     void openSettings();

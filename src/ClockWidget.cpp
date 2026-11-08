@@ -269,19 +269,40 @@ void ClockWidget::drawPanel(QPainter& p, int side) {
 
 // ---------------------------------------------------------------- mouse
 
+int ClockWidget::runningPanelAt(const QPointF& pos) const {
+    if (!m_engine || m_engine->state() != cc::ClockEngine::State::Running) return -1;
+    const int side = m_engine->active();
+    return m_shape[side].containsPoint(pos, Qt::OddEvenFill) ? side : -1;
+}
+
+void ClockWidget::updateCursor(const QPointF& pos) {
+    const bool clickable = buttonAt(pos) >= 0 || runningPanelAt(pos) >= 0;
+    setCursor(clickable ? Qt::PointingHandCursor : Qt::ArrowCursor);
+}
+
 void ClockWidget::mousePressEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton) return;
-    const int i = buttonAt(e->position());
-    if (i >= 0) emit penaltyRequested(m_buttons[i].side, m_buttons[i].sign);
+    const QPointF pos = e->position();
+    const int i = buttonAt(pos);   // also refreshes the panel shapes used below
+    if (i >= 0) {
+        // The penalty buttons sit inside the panels, so they win over the panel itself.
+        emit penaltyRequested(m_buttons[i].side, m_buttons[i].sign);
+        return;
+    }
+    const int side = runningPanelAt(pos);
+    if (side >= 0) {
+        emit panelClicked(side);
+        updateCursor(pos);   // the clock has switched sides, so the pointer may no longer be over it
+    }
 }
 
 void ClockWidget::mouseMoveEvent(QMouseEvent* e) {
     const int i = buttonAt(e->position());
     if (i != m_hover) {
         m_hover = i;
-        setCursor(i >= 0 ? Qt::PointingHandCursor : Qt::ArrowCursor);
         update();
     }
+    updateCursor(e->position());
 }
 
 void ClockWidget::leaveEvent(QEvent*) {

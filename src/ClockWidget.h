@@ -26,6 +26,7 @@ public:
 
 signals:
     void penaltyRequested(int side, int sign);   // sign: +1 adds time, -1 removes time
+    void panelClicked(int side);                 // the side whose clock is running was clicked
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -49,6 +50,8 @@ private:
     QString formatTime(qint64 ms) const;
     QString incrementText(const cc::Stage& s) const;
     int buttonAt(const QPointF& pos);
+    int runningPanelAt(const QPointF& pos) const;   // side if pos is on the running side, else -1
+    void updateCursor(const QPointF& pos);
 
     const cc::ClockEngine* m_engine = nullptr;
     qint64 m_now = 0;
