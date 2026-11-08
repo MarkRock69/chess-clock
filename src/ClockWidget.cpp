@@ -269,14 +269,17 @@ void ClockWidget::drawPanel(QPainter& p, int side) {
 
 // ---------------------------------------------------------------- mouse
 
-int ClockWidget::runningPanelAt(const QPointF& pos) const {
-    if (!m_engine || m_engine->state() != cc::ClockEngine::State::Running) return -1;
+int ClockWidget::clickablePanelAt(const QPointF& pos) const {
+    using State = cc::ClockEngine::State;
+    if (!m_engine) return -1;
+    // Before the game starts White is the side "on move", so clicking White starts the clock.
+    if (m_engine->state() != State::Running && m_engine->state() != State::Idle) return -1;
     const int side = m_engine->active();
     return m_shape[side].containsPoint(pos, Qt::OddEvenFill) ? side : -1;
 }
 
 void ClockWidget::updateCursor(const QPointF& pos) {
-    const bool clickable = buttonAt(pos) >= 0 || runningPanelAt(pos) >= 0;
+    const bool clickable = buttonAt(pos) >= 0 || clickablePanelAt(pos) >= 0;
     setCursor(clickable ? Qt::PointingHandCursor : Qt::ArrowCursor);
 }
 
@@ -289,7 +292,7 @@ void ClockWidget::mousePressEvent(QMouseEvent* e) {
         emit penaltyRequested(m_buttons[i].side, m_buttons[i].sign);
         return;
     }
-    const int side = runningPanelAt(pos);
+    const int side = clickablePanelAt(pos);
     if (side >= 0) {
         emit panelClicked(side);
         updateCursor(pos);   // the clock has switched sides, so the pointer may no longer be over it
